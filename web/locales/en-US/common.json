@@ -172,5 +172,7 @@
   "重做": "Redo",
   "支持粘贴图片与图床直链": "Supports local uploads & image-host URLs",
   "支持外部图床链接与 [img] 格式": "Supports external image URLs & [img] tags",
-  "字": "chars"
+  "字": "chars",
+  "账号设置": "Account settings",
+  "粘贴外部图床图片地址": "Paste external image-host URL"
 }

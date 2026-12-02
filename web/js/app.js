@@ -204,6 +204,19 @@ Alpine.data("bulk", () => ({
 Alpine.data("imageField", () => ({
   uploading: false,
   dragging: false,
+  hasImage: false,
+
+  init() {
+    this.hasImage = Boolean(this.$refs.input && this.$refs.input.value.trim());
+  },
+
+  onDragOver() { this.dragging = true; },
+  onDragLeave() { this.dragging = false; },
+  dropZoneCls() {
+    return this.dragging
+      ? "relative flex h-24 w-full items-center justify-center overflow-hidden rounded-xl border-2 border-dashed border-brand-500 bg-brand-50/40 transition dark:bg-brand-950/30"
+      : "relative flex h-24 w-full items-center justify-center overflow-hidden rounded-xl border border-dashed border-border bg-surface-muted transition hover:border-brand-400";
+  },
 
   async upload(event) {
     const file = event.target.files && event.target.files[0];
@@ -240,6 +253,7 @@ Alpine.data("imageField", () => ({
       this.$refs.input.dispatchEvent(new Event("input", { bubbles: true }));
       this.$refs.preview.src = payload.data.url;
       this.$refs.preview.classList.remove("hidden");
+      this.hasImage = true;
       showToast("图片已上传");
     } catch (e) {
       showToast("图片上传失败");
@@ -257,11 +271,13 @@ Alpine.data("imageField", () => ({
       this.$refs.preview.removeAttribute("src");
       this.$refs.preview.classList.add("hidden");
     }
+    this.hasImage = false;
   },
 
   sync() {
     const url = this.$refs.input ? this.$refs.input.value.trim() : "";
     const preview = this.$refs.preview;
+    this.hasImage = Boolean(url);
     if (!preview) return;
     if (!url) {
       preview.classList.add("hidden");
@@ -272,10 +288,10 @@ Alpine.data("imageField", () => ({
   },
 }));
 
-// Profile form: live counters plus dirty tracking for the floating save bar.
-Alpine.data("profileForm", (initial) => ({
-  bio: (initial && initial.bio) || "",
-  signature: (initial && initial.signature) || "",
+// Profile form: live counters plus dirty tracking for the floating save bar (CSP-safe).
+Alpine.data("profileForm", () => ({
+  bio: "",
+  signature: "",
   bioMax: 1000,
   sigMax: 300,
   sigLines: 6,
@@ -283,7 +299,10 @@ Alpine.data("profileForm", (initial) => ({
   dirtyCount: 0,
 
   init() {
-    // Snapshot every control so the floating bar only appears after an edit.
+    const bioEl = this.$root.querySelector("#bio");
+    const sigEl = this.$root.querySelector("#signature");
+    this.bio = bioEl ? bioEl.value : "";
+    this.signature = sigEl ? sigEl.value : "";
     this.$root.querySelectorAll("input[name], textarea[name], select[name]").forEach((el) => {
       if (el.name === "_csrf") return;
       this.snapshot[el.name] = this.value(el);
@@ -297,6 +316,10 @@ Alpine.data("profileForm", (initial) => ({
   },
 
   watch() {
+    const bioEl = this.$root.querySelector("#bio");
+    const sigEl = this.$root.querySelector("#signature");
+    if (bioEl) this.bio = bioEl.value;
+    if (sigEl) this.signature = sigEl.value;
     this.recount();
   },
 
@@ -311,16 +334,23 @@ Alpine.data("profileForm", (initial) => ({
     this.dirtyCount = n;
   },
 
-  get dirty() { return this.dirtyCount > 0; },
+  discardChanges() {
+    window.location.reload();
+  },
 
+  get dirty() { return this.dirtyCount > 0; },
   get bioCount() { return [...this.bio].length; },
   get sigCount() { return [...this.signature].length; },
   get sigLineCount() { return this.signature === "" ? 0 : this.signature.split(String.fromCharCode(10)).length; },
-
   get bioOver() { return this.bioCount > this.bioMax; },
   get sigOver() { return this.sigCount > this.sigMax || this.sigLineCount > this.sigLines; },
-
   get canSave() { return !this.bioOver && !this.sigOver; },
+  get cannotSave() { return !this.canSave; },
+  get bioCountCls() { return this.bioOver ? "gf-tabular text-xs font-medium text-danger" : "gf-tabular text-xs text-fg-muted"; },
+  get sigCountCls() { return this.sigOver ? "gf-tabular text-xs font-medium text-danger" : "gf-tabular text-xs text-fg-muted"; },
+  get bioInputCls() { return this.bioOver ? "gf-input mt-1.5 text-sm leading-relaxed !border-danger" : "gf-input mt-1.5 text-sm leading-relaxed"; },
+  get sigInputCls() { return this.sigOver ? "gf-input mt-1.5 text-sm leading-relaxed !border-danger" : "gf-input mt-1.5 text-sm leading-relaxed"; },
+  get dirtyMsgCls() { return this.canSave ? "text-xs text-fg-muted" : "text-xs font-medium text-danger"; },
 
   submit() {
     this.$root.submit();
