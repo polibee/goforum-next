@@ -34,7 +34,36 @@ Alpine.data("flash", () => ({
   }
 }));
 
+const GF_ALLOWED_COLORS = new Set(["blue", "emerald", "violet", "rose", "amber", "cyan", "slate"]);
+
+function applySavedColor() {
+  try {
+    const saved = localStorage.getItem("gf-color") || "";
+    if (GF_ALLOWED_COLORS.has(saved)) {
+      document.documentElement.dataset.color = saved;
+    } else {
+      delete document.documentElement.dataset.color;
+    }
+  } catch (e) {
+    /* storage may be unavailable */
+  }
+}
+
+applySavedColor();
+
 Alpine.data("theme", () => ({
+  color: "",
+  init() {
+    try {
+      const saved = localStorage.getItem("gf-color") || "";
+      this.color = GF_ALLOWED_COLORS.has(saved) ? saved : "";
+    } catch (e) {
+      this.color = "";
+    }
+    window.addEventListener("gf-color-changed", (ev) => {
+      if (ev && ev.detail !== undefined) this.color = ev.detail;
+    });
+  },
   toggle() {
     const root = document.documentElement;
     const dark = root.classList.toggle("dark");
@@ -43,7 +72,32 @@ Alpine.data("theme", () => ({
     } catch (e) {
       /* storage may be unavailable */
     }
-  }
+  },
+  pickColor(e) {
+    const val = (e && e.currentTarget && e.currentTarget.dataset && e.currentTarget.dataset.pickColor) || "";
+    const next = GF_ALLOWED_COLORS.has(val) ? val : "";
+    this.color = next;
+    if (next) {
+      document.documentElement.dataset.color = next;
+    } else {
+      delete document.documentElement.dataset.color;
+    }
+    try {
+      if (next) localStorage.setItem("gf-color", next);
+      else localStorage.removeItem("gf-color");
+    } catch (err) {
+      /* storage may be unavailable */
+    }
+    window.dispatchEvent(new CustomEvent("gf-color-changed", { detail: next }));
+  },
+  clsDefault() { return this.color === "" ? "gf-swatch gf-swatch-default gf-swatch-active" : "gf-swatch gf-swatch-default"; },
+  clsBlue() { return this.color === "blue" ? "gf-swatch gf-swatch-blue gf-swatch-active" : "gf-swatch gf-swatch-blue"; },
+  clsEmerald() { return this.color === "emerald" ? "gf-swatch gf-swatch-emerald gf-swatch-active" : "gf-swatch gf-swatch-emerald"; },
+  clsViolet() { return this.color === "violet" ? "gf-swatch gf-swatch-violet gf-swatch-active" : "gf-swatch gf-swatch-violet"; },
+  clsRose() { return this.color === "rose" ? "gf-swatch gf-swatch-rose gf-swatch-active" : "gf-swatch gf-swatch-rose"; },
+  clsAmber() { return this.color === "amber" ? "gf-swatch gf-swatch-amber gf-swatch-active" : "gf-swatch gf-swatch-amber"; },
+  clsCyan() { return this.color === "cyan" ? "gf-swatch gf-swatch-cyan gf-swatch-active" : "gf-swatch gf-swatch-cyan"; },
+  clsSlate() { return this.color === "slate" ? "gf-swatch gf-swatch-slate gf-swatch-active" : "gf-swatch gf-swatch-slate"; }
 }));
 
 function postJSON(url, body) {

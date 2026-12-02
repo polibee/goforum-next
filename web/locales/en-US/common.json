@@ -151,5 +151,14 @@
   "页": " ",
   "预览": "Preview",
   "首页": "Home",
-  "默认风格": "Default"
+  "默认风格": "Default",
+  "主题配色": "Accent Color",
+  "默认配色": "Site Default",
+  "晴空蓝": "Sky Blue",
+  "翡翠绿": "Emerald",
+  "丁香紫": "Violet",
+  "玫瑰红": "Rose",
+  "琥珀橙": "Amber",
+  "湖水青": "Cyan",
+  "曜石黑": "Slate"
 }

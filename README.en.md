@@ -21,11 +21,39 @@
 - **Single-Binary Deployment & Multi-DB**: Embeds compiled assets and supports **SQLite, MySQL, and PostgreSQL** out of the box.
 - **Discourse-Grade Governance + Community Engagement**: Categories, tags, nested replies, reactions, moderation queue, word filters, RBAC groups, trust levels, points, daily check-in, invites, raffles, bounties, ad slots, and pluggable billing.
 
+## Screenshots
+
+### Public Forum (Go SSR · User-Selectable Theme Colors)
+
+<p align="center">
+  <img src="./docs/product/images/en-US/home.png" alt="GoForum Public Forum Home & Accent Color Picker" width="840" />
+</p>
+<p align="center"><em>Public Forum Home: instant SSR rendering with an interactive 8-color accent palette picker, theme presets, and light/dark mode toggle.</em></p>
+
+### Admin Panel (Inertia.js + React + TypeScript + shadcn/ui)
+
+<p align="center">
+  <img src="./docs/product/images/en-US/admin-dashboard.png" alt="GoForum Admin Dashboard" width="840" />
+</p>
+<p align="center"><em>Admin Dashboard: modern SaaS layout with live KPIs, activity charts, moderation queue, and global ⌘K command palette.</em></p>
+
+<p align="center">
+  <img src="./docs/product/images/en-US/admin-settings.png" alt="GoForum Admin Site Settings" width="840" />
+</p>
+<p align="center"><em>Site Settings: visual upload & preview for Favicon and Light/Dark Logos, plus server-enforced media upload toggles.</em></p>
+
+<p align="center">
+  <img src="./docs/product/images/en-US/admin-page-edit.png" alt="GoForum Static Page Publishing Studio" width="840" />
+</p>
+<p align="center"><em>Static Page Studio: clean semantic routes (<code>/admin/pages/:slug/edit</code>), two-column Markdown editor, per-page sidebar toggle, and live SEO preview.</em></p>
+
+> For Chinese screenshots, see [简体中文 README](./README.md#界面预览).
+
 ## Key Features
 
 ### 1. Modern Admin Panel (Inertia.js + React + shadcn/ui)
 - **Refined Design System**: Consistent light/dark surface tokens, global `⌘K` command palette, accessible shadcn `Dialog` & `Sheet` drawers, and zero `window.confirm()` popups.
-- **Branding & Visual Uploads**: Upload and preview custom **Favicon** and **Light/Dark Site Logos** directly from Admin Settings, alongside built-in theme presets.
+- **Branding & User-Selectable Theme Colors**: Upload and preview custom **Favicon** and **Light/Dark Site Logos** directly from Admin Settings; public forum users can freely choose from **8 accent color palettes** and theme presets persisted locally without FOUC.
 - **Clean Semantic Admin URLs**: Human-friendly routes (`/admin/pages`, `/admin/pages/:slug/edit`, `/admin/nav/header`, `/admin/nav/footer`, `/admin/sidebar`) without noisy prefixes or raw ULIDs.
 - **Static Page Publishing Studio**: Two-column Markdown editor with formatting toolbar, live character counter, Google SERP SEO preview, and a per-page **Show Sidebar** toggle.
 - **Database-Driven Navigation & Sidebar**: Header navigation, footer links, and sidebar widgets are pre-seeded into the database for immediate editing, reordering, toggling, and one-click restore to defaults.

@@ -21,11 +21,39 @@
 - **单二进制部署 & 多数据库**：内置静态资源打包，支持 **SQLite / MySQL / PostgreSQL** 三方言自由切换，开箱即用。
 - **Discourse 治理 + NodeSeek 运营**：完整覆盖板块/标签、嵌套回复、多表态、举报与审核队列、敏感词、用户组 RBAC、信任等级、积分签到、邀请抽奖、悬赏托管、广告位与商业化支付。
 
+## 界面预览
+
+### 前台社区（Go SSR · 支持用户自选主题配色）
+
+<p align="center">
+  <img src="./docs/product/images/zh-CN/home.png" alt="GoForum 前台首页与主题配色切换" width="840" />
+</p>
+<p align="center"><em>前台首页：支持用户自选 8 套主题配色、风格预设与亮/暗黑模式切换，兼顾极致首屏速度与 SEO。</em></p>
+
+### 管理后台（Inertia.js + React + TypeScript + shadcn/ui）
+
+<p align="center">
+  <img src="./docs/product/images/zh-CN/admin-dashboard.png" alt="GoForum 后台仪表盘" width="840" />
+</p>
+<p align="center"><em>后台仪表盘：现代 SaaS 风格数据概览、活动趋势、待处理队列与 ⌘K 全局命令面板。</em></p>
+
+<p align="center">
+  <img src="./docs/product/images/zh-CN/admin-settings.png" alt="GoForum 站点设置与品牌上传" width="840" />
+</p>
+<p align="center"><em>站点设置：支持浏览器 Favicon、亮/暗色站点 Logo 可视化上传预览，以及本地图片上传启停控制。</em></p>
+
+<p align="center">
+  <img src="./docs/product/images/zh-CN/admin-page-edit.png" alt="GoForum 静态页面发布台" width="840" />
+</p>
+<p align="center"><em>静态页面发布台：语义化路由（<code>/admin/pages/:slug/edit</code>）、双栏 Markdown 编辑器、独立侧边栏开关与 SEO 实时预览。</em></p>
+
+> 英文界面预览请查看 [English README](./README.en.md#screenshots)。
+
 ## 核心特性
 
 ### 1. 现代化管理后台（Inertia.js + React + shadcn/ui）
 - **设计系统升级**：统一 Canvas / Surface 表面层级、暗黑模式切换、⌘K 全局命令面板、全站 shadcn `Dialog` / `Sheet` 弹窗与抽屉（零原生 `window.confirm`）。
-- **品牌与站点外观**：后台可视化上传与预览 **浏览器图标（Favicon）**、**亮色/暗色站点 Logo**，支持多套主题预设与自定义样式。
+- **品牌与用户自选配色**：后台可视化上传与预览 **浏览器图标（Favicon）**、**亮色/暗色站点 Logo**；前台顶部提供 **8 套用户自选主题配色** 与多种风格预设，本地持久化且无闪烁生效。
 - **语义化扁平路由**：静态页与导航全面采用现代路径（`/admin/pages`、`/admin/pages/:slug/edit`、`/admin/nav/header`、`/admin/nav/footer`、`/admin/sidebar`），告别冗长前缀与无意义 ULID。
 - **静态页面发布台**：双栏 Markdown 编辑体验（快捷格式化工具栏、字数统计、SEO 实时搜索预览），支持按页面独立控制 **是否显示前台侧边栏**。
 - **全量导航与侧边栏管理**：页眉导航、页脚导航与侧边栏卡片全部数据库驱动，开箱预置默认导航并支持一键恢复默认。

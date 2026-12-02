@@ -43,6 +43,19 @@
             <a href="/settings/profile" class="block px-3 py-2 text-sm hover:bg-surface-muted">{{t "个人资料" $.Lang}}</a>
             <a href="/settings/security" class="block px-3 py-2 text-sm hover:bg-surface-muted">{{t "账号安全" $.Lang}}</a>
           {{end}}
+          <div class="border-y border-border px-3 py-2" x-data="theme">
+            <div class="mb-1.5 text-[11px] font-medium text-fg-muted">{{t "主题配色" $.Lang}}</div>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" data-pick-color="" x-on:click="pickColor" x-bind:class="clsDefault" title="{{t "默认配色" $.Lang}}" aria-label="{{t "默认配色" $.Lang}}"></button>
+              <button type="button" data-pick-color="blue" x-on:click="pickColor" x-bind:class="clsBlue" title="{{t "晴空蓝" $.Lang}}" aria-label="{{t "晴空蓝" $.Lang}}"></button>
+              <button type="button" data-pick-color="emerald" x-on:click="pickColor" x-bind:class="clsEmerald" title="{{t "翡翠绿" $.Lang}}" aria-label="{{t "翡翠绿" $.Lang}}"></button>
+              <button type="button" data-pick-color="violet" x-on:click="pickColor" x-bind:class="clsViolet" title="{{t "丁香紫" $.Lang}}" aria-label="{{t "丁香紫" $.Lang}}"></button>
+              <button type="button" data-pick-color="rose" x-on:click="pickColor" x-bind:class="clsRose" title="{{t "玫瑰红" $.Lang}}" aria-label="{{t "玫瑰红" $.Lang}}"></button>
+              <button type="button" data-pick-color="amber" x-on:click="pickColor" x-bind:class="clsAmber" title="{{t "琥珀橙" $.Lang}}" aria-label="{{t "琥珀橙" $.Lang}}"></button>
+              <button type="button" data-pick-color="cyan" x-on:click="pickColor" x-bind:class="clsCyan" title="{{t "湖水青" $.Lang}}" aria-label="{{t "湖水青" $.Lang}}"></button>
+              <button type="button" data-pick-color="slate" x-on:click="pickColor" x-bind:class="clsSlate" title="{{t "曜石黑" $.Lang}}" aria-label="{{t "曜石黑" $.Lang}}"></button>
+            </div>
+          </div>
           <a href="?theme=default&lang={{.Lang}}" class="block px-3 py-2 text-sm hover:bg-surface-muted">{{t "默认风格" $.Lang}}</a>
           <a href="?theme=wechat&lang={{.Lang}}" class="block px-3 py-2 text-sm hover:bg-surface-muted">{{t "微信绿" $.Lang}}</a>
           <a href="?theme=douyin&lang={{.Lang}}" class="block px-3 py-2 text-sm hover:bg-surface-muted">{{t "抖音简约" $.Lang}}</a>
@@ -65,13 +78,33 @@
         </div>
       </details>
       <details class="relative hidden sm:block" data-menu>
-        <summary class="gf-btn gf-btn-ghost cursor-pointer list-none">{{t "主题外观" $.Lang}}</summary>
-        <div class="absolute right-0 z-50 mt-2 w-44 overflow-hidden rounded-lg border border-border bg-surface shadow-lg">
-          <a href="?theme=default&lang={{.Lang}}" class="block px-3 py-2 text-sm hover:bg-surface-muted">{{t "默认风格" $.Lang}}{{if eq .ThemePreset "default"}} ✓{{end}}</a>
-          <a href="?theme=wechat&lang={{.Lang}}" class="block px-3 py-2 text-sm hover:bg-surface-muted">{{t "微信绿" $.Lang}}{{if eq .ThemePreset "wechat"}} ✓{{end}}</a>
-          <a href="?theme=douyin&lang={{.Lang}}" class="block px-3 py-2 text-sm hover:bg-surface-muted">{{t "抖音简约" $.Lang}}{{if eq .ThemePreset "douyin"}} ✓{{end}}</a>
-          <a href="?theme=minimal&lang={{.Lang}}" class="block px-3 py-2 text-sm hover:bg-surface-muted">{{t "简约白" $.Lang}}{{if eq .ThemePreset "minimal"}} ✓{{end}}</a>
-          <button type="button" x-data="theme" x-on:click="toggle" class="block w-full px-3 py-2 text-left text-sm hover:bg-surface-muted">{{t "浅色 / 深色" $.Lang}}</button>
+        <summary class="gf-btn gf-btn-ghost cursor-pointer list-none">
+          <span class="inline-block h-2.5 w-2.5 rounded-full bg-brand-600"></span>
+          <span>{{t "主题外观" $.Lang}}</span>
+        </summary>
+        <div class="absolute right-0 z-50 mt-2 w-56 overflow-hidden rounded-lg border border-border bg-surface shadow-lg" x-data="theme">
+          <div class="border-b border-border px-3 py-2.5">
+            <div class="mb-2 text-[11px] font-medium text-fg-muted">{{t "主题配色" $.Lang}}</div>
+            <div class="grid grid-cols-4 gap-2">
+              <button type="button" data-pick-color="" x-on:click="pickColor" x-bind:class="clsDefault" title="{{t "默认配色" $.Lang}}" aria-label="{{t "默认配色" $.Lang}}"></button>
+              <button type="button" data-pick-color="blue" x-on:click="pickColor" x-bind:class="clsBlue" title="{{t "晴空蓝" $.Lang}}" aria-label="{{t "晴空蓝" $.Lang}}"></button>
+              <button type="button" data-pick-color="emerald" x-on:click="pickColor" x-bind:class="clsEmerald" title="{{t "翡翠绿" $.Lang}}" aria-label="{{t "翡翠绿" $.Lang}}"></button>
+              <button type="button" data-pick-color="violet" x-on:click="pickColor" x-bind:class="clsViolet" title="{{t "丁香紫" $.Lang}}" aria-label="{{t "丁香紫" $.Lang}}"></button>
+              <button type="button" data-pick-color="rose" x-on:click="pickColor" x-bind:class="clsRose" title="{{t "玫瑰红" $.Lang}}" aria-label="{{t "玫瑰红" $.Lang}}"></button>
+              <button type="button" data-pick-color="amber" x-on:click="pickColor" x-bind:class="clsAmber" title="{{t "琥珀橙" $.Lang}}" aria-label="{{t "琥珀橙" $.Lang}}"></button>
+              <button type="button" data-pick-color="cyan" x-on:click="pickColor" x-bind:class="clsCyan" title="{{t "湖水青" $.Lang}}" aria-label="{{t "湖水青" $.Lang}}"></button>
+              <button type="button" data-pick-color="slate" x-on:click="pickColor" x-bind:class="clsSlate" title="{{t "曜石黑" $.Lang}}" aria-label="{{t "曜石黑" $.Lang}}"></button>
+            </div>
+          </div>
+          <div class="py-1">
+            <a href="?theme=default&lang={{.Lang}}" class="block px-3 py-1.5 text-sm hover:bg-surface-muted">{{t "默认风格" $.Lang}}{{if eq .ThemePreset "default"}} ✓{{end}}</a>
+            <a href="?theme=wechat&lang={{.Lang}}" class="block px-3 py-1.5 text-sm hover:bg-surface-muted">{{t "微信绿" $.Lang}}{{if eq .ThemePreset "wechat"}} ✓{{end}}</a>
+            <a href="?theme=douyin&lang={{.Lang}}" class="block px-3 py-1.5 text-sm hover:bg-surface-muted">{{t "抖音简约" $.Lang}}{{if eq .ThemePreset "douyin"}} ✓{{end}}</a>
+            <a href="?theme=minimal&lang={{.Lang}}" class="block px-3 py-1.5 text-sm hover:bg-surface-muted">{{t "简约白" $.Lang}}{{if eq .ThemePreset "minimal"}} ✓{{end}}</a>
+          </div>
+          <div class="border-t border-border py-1">
+            <button type="button" x-on:click="toggle" class="block w-full px-3 py-1.5 text-left text-sm hover:bg-surface-muted">{{t "浅色 / 深色" $.Lang}}</button>
+          </div>
         </div>
       </details>
       {{if .User}}
