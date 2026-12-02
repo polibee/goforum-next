@@ -160,5 +160,17 @@
   "玫瑰红": "Rose",
   "琥珀橙": "Amber",
   "湖水青": "Cyan",
-  "曜石黑": "Slate"
+  "曜石黑": "Slate",
+  "加粗": "Bold",
+  "斜体": "Italic",
+  "删除线": "Strikethrough",
+  "引用": "Quote",
+  "代码": "Code",
+  "无序列表": "Bullet list",
+  "有序列表": "Numbered list",
+  "撤销": "Undo",
+  "重做": "Redo",
+  "支持粘贴图片与图床直链": "Supports local uploads & image-host URLs",
+  "支持外部图床链接与 [img] 格式": "Supports external image URLs & [img] tags",
+  "字": "chars"
 }

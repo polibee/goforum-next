@@ -153,6 +153,51 @@
     @apply bg-brand-600 text-white hover:bg-brand-700;
   }
 
+  /* Modern unified Markdown editor */
+  .gf-editor {
+    @apply overflow-hidden rounded-xl border border-border bg-surface shadow-sm transition-shadow;
+  }
+
+  .gf-editor:focus-within {
+    border-color: var(--gf-brand-500);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--gf-brand-600) 15%, transparent);
+  }
+
+  .gf-editor-header {
+    @apply flex flex-wrap items-center justify-between gap-2 border-b border-border bg-surface-muted px-3 py-2;
+  }
+
+  .gf-editor-tabs {
+    @apply inline-flex items-center rounded-lg p-0.5;
+    background: var(--gf-surface-subtle);
+  }
+
+  .gf-editor-tab {
+    @apply rounded-md px-2.5 py-1 text-xs font-medium text-fg-muted transition hover:text-fg;
+  }
+
+  .gf-editor-tab-active {
+    @apply bg-surface text-fg shadow-sm;
+  }
+
+  .gf-editor-tool {
+    @apply inline-flex h-7 w-7 items-center justify-center rounded-md text-fg-muted transition
+      hover:bg-surface hover:text-fg hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500;
+  }
+
+  .gf-editor-textarea {
+    @apply block w-full resize-y border-0 bg-transparent px-4 py-3.5 font-mono text-sm leading-relaxed text-fg
+      placeholder:text-fg-muted focus:outline-none focus:ring-0;
+  }
+
+  .gf-editor-preview {
+    @apply min-h-[14rem] bg-surface px-4 py-3.5;
+  }
+
+  .gf-editor-footer {
+    @apply flex flex-wrap items-center justify-between gap-2 border-t border-border bg-surface-muted px-3 py-1.5;
+  }
+
   .gf-btn-ghost {
     @apply text-fg-muted hover:bg-surface-muted hover:text-fg;
   }

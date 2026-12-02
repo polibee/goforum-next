@@ -660,6 +660,7 @@ Alpine.data("editor", () => ({
   dialogError: "",
   dialogUploading: false,
   draftSaved: false,
+  charCount: 0,
   saveTimer: null,
   mentionOpen: false,
   mentions: [],
@@ -677,7 +678,9 @@ Alpine.data("editor", () => ({
       const saved = localStorage.getItem(this.draftKey);
       if (saved && !this.sourceEl.value) this.sourceEl.value = saved;
     } catch (e) { /* storage may be unavailable */ }
+    this.charCount = this.sourceEl.value.length;
     this.sourceEl.addEventListener("input", () => {
+      this.charCount = this.sourceEl.value.length;
       this.saveDraft();
       this.updateMention();
     });
@@ -763,6 +766,7 @@ Alpine.data("editor", () => ({
     try { localStorage.removeItem(this.draftKey); } catch (e) {}
     const ta = this.textarea();
     if (ta) { ta.value = ""; ta.focus(); }
+    this.charCount = 0;
     this.draftSaved = false;
   },
   wrap(before, after, placeholder) {
@@ -909,19 +913,22 @@ Alpine.data("editor", () => ({
     this.dialogOpen = false;
     ta.focus();
   },
+  tabContentCls() { return this.contentVisible && !this.splitMode ? "gf-editor-tab gf-editor-tab-active" : "gf-editor-tab"; },
+  tabPreviewCls() { return this.previewVisible && !this.splitMode ? "gf-editor-tab gf-editor-tab-active" : "gf-editor-tab"; },
+  tabSplitCls() { return this.splitMode ? "gf-editor-tab gf-editor-tab-active" : "gf-editor-tab"; },
   panels() { return document.getElementById("editor-panels"); },
   showContent() {
     this.contentVisible = true; this.previewVisible = false; this.splitMode = false;
-    const p = this.panels(); if (p) p.classList.remove("lg:grid-cols-2");
+    const p = this.panels(); if (p) p.classList.remove("md:grid-cols-2", "md:divide-x", "divide-y", "md:divide-y-0", "divide-border");
   },
   showPreview() {
     this.contentVisible = false; this.previewVisible = true; this.splitMode = false;
-    const p = this.panels(); if (p) p.classList.remove("lg:grid-cols-2");
+    const p = this.panels(); if (p) p.classList.remove("md:grid-cols-2", "md:divide-x", "divide-y", "md:divide-y-0", "divide-border");
     this.render();
   },
   showSplit() {
     this.contentVisible = true; this.previewVisible = true; this.splitMode = true;
-    const p = this.panels(); if (p) p.classList.add("lg:grid-cols-2");
+    const p = this.panels(); if (p) p.classList.add("md:grid-cols-2", "md:divide-x", "divide-y", "md:divide-y-0", "divide-border");
     this.render();
   },
   async render() {

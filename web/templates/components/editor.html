@@ -1,0 +1,81 @@
+{{define "editor"}}
+<div x-data="editor" data-draft-key="{{.DraftKey}}" data-invalid-url="{{t "请输入有效的 http/https 链接" .Lang}}" class="gf-editor">
+  <div class="gf-editor-header">
+    <div class="gf-editor-tabs" role="tablist">
+      <button type="button" role="tab" x-on:click="showContent" x-bind:class="tabContentCls">{{t "内容" .Lang}}</button>
+      <button type="button" role="tab" x-on:click="showPreview" x-bind:class="tabPreviewCls">{{t "预览" .Lang}}</button>
+      <button type="button" role="tab" x-on:click="showSplit" x-bind:class="tabSplitCls">{{t "对照" .Lang}}</button>
+    </div>
+
+    <div x-show="contentVisible" class="flex flex-wrap items-center gap-0.5">
+      <button type="button" x-on:click="bold" class="gf-editor-tool" title="{{t "加粗" .Lang}}" aria-label="{{t "加粗" .Lang}}">
+        <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12h9a4 4 0 0 1 0 8H7a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h7a4 4 0 0 1 0 8"/></svg>
+      </button>
+      <button type="button" x-on:click="italic" class="gf-editor-tool" title="{{t "斜体" .Lang}}" aria-label="{{t "斜体" .Lang}}">
+        <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" x2="10" y1="4" y2="4"/><line x1="14" x2="5" y1="20" y2="20"/><line x1="15" x2="9" y1="4" y2="20"/></svg>
+      </button>
+      <button type="button" x-on:click="strike" class="gf-editor-tool" title="{{t "删除线" .Lang}}" aria-label="{{t "删除线" .Lang}}">
+        <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4H9a3 3 0 0 0-2.83 4"/><path d="M14 12a4 4 0 0 1 0 8H6"/><line x1="4" x2="20" y1="12" y2="12"/></svg>
+      </button>
+      <button type="button" x-on:click="heading" class="gf-editor-tool" title="{{t "标题" .Lang}}" aria-label="{{t "标题" .Lang}}">
+        <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h8"/><path d="M4 18V6"/><path d="M12 18V6"/><path d="M21 18h-4c0-4 4-3 4-6 0-1.5-2-2.5-4-1"/></svg>
+      </button>
+      <span class="mx-1 h-4 w-px bg-border"></span>
+      <button type="button" x-on:click="quote" class="gf-editor-tool" title="{{t "引用" .Lang}}" aria-label="{{t "引用" .Lang}}">
+        <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2 1 1 0 0 1 1 1v1a2 2 0 0 1-2 2 1 1 0 0 0-1 1v2a1 1 0 0 0 1 1 6 6 0 0 0 6-6V5a2 2 0 0 0-2-2z"/><path d="M5 3a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2 1 1 0 0 1 1 1v1a2 2 0 0 1-2 2 1 1 0 0 0-1 1v2a1 1 0 0 0 1 1 6 6 0 0 0 6-6V5a2 2 0 0 0-2-2z"/></svg>
+      </button>
+      <button type="button" x-on:click="code" class="gf-editor-tool" title="{{t "代码" .Lang}}" aria-label="{{t "代码" .Lang}}">
+        <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+      </button>
+      <button type="button" x-on:click="openLink" class="gf-editor-tool" title="{{t "插入链接" .Lang}}" aria-label="{{t "插入链接" .Lang}}">
+        <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+      </button>
+      <button type="button" x-on:click="openImage" class="gf-editor-tool" title="{{t "插入图片" .Lang}}" aria-label="{{t "插入图片" .Lang}}">
+        <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
+      </button>
+      <span class="mx-1 h-4 w-px bg-border"></span>
+      <button type="button" x-on:click="bullet" class="gf-editor-tool" title="{{t "无序列表" .Lang}}" aria-label="{{t "无序列表" .Lang}}">
+        <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" x2="21" y1="6" y2="6"/><line x1="8" x2="21" y1="12" y2="12"/><line x1="8" x2="21" y1="18" y2="18"/><line x1="3" x2="3.01" y1="6" y2="6"/><line x1="3" x2="3.01" y1="12" y2="12"/><line x1="3" x2="3.01" y1="18" y2="18"/></svg>
+      </button>
+      <button type="button" x-on:click="ordered" class="gf-editor-tool" title="{{t "有序列表" .Lang}}" aria-label="{{t "有序列表" .Lang}}">
+        <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="10" x2="21" y1="6" y2="6"/><line x1="10" x2="21" y1="12" y2="12"/><line x1="10" x2="21" y1="18" y2="18"/><path d="M4 6h1v4"/><path d="M4 10h2"/><path d="M6 18H4c0-1 2-2 2-3s-1-1.5-2-1"/></svg>
+      </button>
+      <span class="mx-1 hidden h-4 w-px bg-border sm:inline-block"></span>
+      <button type="button" x-on:click="undo" class="gf-editor-tool hidden sm:inline-flex" title="{{t "撤销" .Lang}}" aria-label="{{t "撤销" .Lang}}">
+        <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>
+      </button>
+      <button type="button" x-on:click="redo" class="gf-editor-tool hidden sm:inline-flex" title="{{t "重做" .Lang}}" aria-label="{{t "重做" .Lang}}">
+        <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 7v6h-6"/><path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3l3 2.7"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <div id="editor-panels" class="grid">
+    <div x-show="contentVisible" class="relative min-w-0">
+      {{template "editor_mentions" .}}
+      <textarea id="raw" name="raw" rows="{{.Rows}}" class="gf-editor-textarea" placeholder="{{.Placeholder}}"{{if .Required}} required{{end}}>{{.Value}}</textarea>
+    </div>
+    <div x-show="previewVisible" x-cloak class="gf-editor-preview min-w-0">
+      <div x-show="loading" class="text-xs text-fg-muted">{{t "加载中…" .Lang}}</div>
+      <div id="preview" class="gf-prose"></div>
+    </div>
+  </div>
+
+  <div class="gf-editor-footer">
+    <div class="flex items-center gap-2 text-[11px] text-fg-muted">
+      <span class="rounded bg-surface-subtle px-1.5 py-0.5 font-mono text-[10px] font-medium text-fg-muted">Markdown</span>
+      <span class="hidden sm:inline">{{if .Site.UploadEnabled}}{{t "支持粘贴图片与图床直链" .Lang}}{{else}}{{t "支持外部图床链接与 [img] 格式" .Lang}}{{end}}</span>
+    </div>
+    <div class="flex items-center gap-3 text-[11px] text-fg-muted">
+      <span x-show="draftSaved" x-cloak class="inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400">
+        <span class="h-1.5 w-1.5 rounded-full bg-current"></span>
+        {{t "草稿已保存" .Lang}}
+      </span>
+      <button type="button" x-show="draftSaved" x-cloak x-on:click="clearDraft" class="transition hover:text-fg">{{t "清除草稿" .Lang}}</button>
+      <span class="gf-tabular"><span x-text="charCount">0</span> {{t "字" .Lang}}</span>
+    </div>
+  </div>
+
+  {{template "editor_modal" .}}
+</div>
+{{end}}
