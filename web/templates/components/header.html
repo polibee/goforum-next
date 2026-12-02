@@ -2,8 +2,9 @@
 <header class="sticky top-0 z-40 border-b border-border bg-surface">
   <div class="mx-auto flex h-14 max-w-7xl items-center justify-between gap-3 px-4">
     <a href="/" class="flex min-w-0 items-center gap-2">
-      {{if .Site.LogoLight}}
-        <img src="{{.Site.LogoLight}}" alt="{{.Site.Name}}" class="h-7">
+      {{if or .Site.LogoLight .Site.LogoDark}}
+        {{if .Site.LogoLight}}<img src="{{.Site.LogoLight}}" alt="{{.Site.Name}}" class="h-7 {{if .Site.LogoDark}}dark:hidden{{end}}">{{end}}
+        {{if .Site.LogoDark}}<img src="{{.Site.LogoDark}}" alt="{{.Site.Name}}" class="h-7 {{if .Site.LogoLight}}hidden dark:inline-block{{end}}">{{end}}
       {{else}}
         <span class="brand-dot inline-flex h-7 w-7 items-center justify-center rounded-lg text-xs font-bold text-white">{{initial .Site.Name}}</span>
         <span class="hidden truncate text-sm font-semibold sm:inline">{{.Site.Name}}</span>

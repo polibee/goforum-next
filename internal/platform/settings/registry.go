@@ -97,11 +97,12 @@ func PlatformDefinitions() []Definition {
 
 		{Namespace: "site", Key: "theme.brand_color", Group: "appearance", Label: "品牌主色", Type: TypeColor, Default: "#2563eb", Permission: "settings.site"},
 		{Namespace: "site", Key: "theme.accent_color", Group: "appearance", Label: "强调色", Type: TypeColor, Default: "#0ea5e9", Permission: "settings.site"},
-		{Namespace: "site", Key: "theme.color_mode", Group: "appearance", Label: "默认配色", Type: TypeEnum, Default: "system", Enum: []string{"light", "dark", "system"}, Permission: "settings.site"},
+		{Namespace: "site", Key: "theme.color_mode", Group: "appearance", Label: "默认配色", Type: TypeEnum, Default: "system", Enum: []string{"light", "dark", "system"}, EnumLabels: map[string]string{"light": "浅色", "dark": "暗色", "system": "跟随系统"}, Permission: "settings.site"},
 		{Namespace: "site", Key: "theme.preset", Group: "appearance", Label: "界面主题", Type: TypeEnum, Default: "default", Enum: []string{"default", "wechat", "douyin", "minimal"}, EnumLabels: map[string]string{"default": "默认风格", "wechat": "微信风格", "douyin": "抖音风格", "minimal": "简约白"}, Permission: "settings.site"},
 		{Namespace: "site", Key: "theme.allow_user_toggle", Group: "appearance", Label: "允许用户切换主题", Type: TypeBool, Default: true, Permission: "settings.site"},
-		{Namespace: "site", Key: "theme.logo_light", Group: "appearance", Label: "Logo（亮色）", Type: TypeString, Default: "", Permission: "settings.site"},
-		{Namespace: "site", Key: "theme.logo_dark", Group: "appearance", Label: "Logo（暗色）", Type: TypeString, Default: "", Permission: "settings.site"},
+		{Namespace: "site", Key: "theme.favicon", Group: "appearance", Label: "浏览器图标（Favicon）", Type: TypeString, Default: "", Permission: "settings.site", Description: "可选，显示在浏览器标签页与书签栏，支持 .ico / .png / .svg 地址，留空使用默认样式。"},
+		{Namespace: "site", Key: "theme.logo_light", Group: "appearance", Label: "Logo（亮色）", Type: TypeString, Default: "", Permission: "settings.site", Description: "可选，亮色模式下显示的站点 Logo 地址，留空使用默认首字母徽标。"},
+		{Namespace: "site", Key: "theme.logo_dark", Group: "appearance", Label: "Logo（暗色）", Type: TypeString, Default: "", Permission: "settings.site", Description: "可选，暗色模式下显示的站点 Logo 地址，留空自动回退到亮色 Logo 或默认徽标。"},
 
 		{Namespace: "site", Key: "nav.header", Group: "navigation", Label: "顶部导航", Type: TypeJSON, Default: []any{}, Permission: "settings.site"},
 		{Namespace: "site", Key: "nav.footer", Group: "navigation", Label: "页脚链接", Type: TypeJSON, Default: []any{}, Permission: "settings.site"},

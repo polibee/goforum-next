@@ -15,6 +15,7 @@ type Page struct {
 	BodyRaw        string `gorm:"type:text"`
 	BodyHTML       string `gorm:"type:text"`
 	Status         string `gorm:"size:16;not null;default:draft;index"`
+	ShowSidebar    bool   `gorm:"not null;default:false"`
 	SEOTitle       string `gorm:"size:200"`
 	SEODescription string `gorm:"size:300"`
 	CreatedAt      time.Time
@@ -58,11 +59,11 @@ func (n *NavItem) BeforeCreate(*gorm.DB) error {
 
 // SidebarWidget is an admin-managed card shown in the forum sidebar.
 type SidebarWidget struct {
-	ID        string `gorm:"primaryKey;size:26"`
-	Key       string `gorm:"size:40;index"` // system cards: user_card, categories, trending, tags
-	Title     string `gorm:"size:120;not null"`
-	Type      string `gorm:"size:20;not null;default:links"` // links | text | user_card | categories | trending | tags
-	Body      string `gorm:"type:text"`
+	ID    string `gorm:"primaryKey;size:26"`
+	Key   string `gorm:"size:40;index"` // system cards: user_card, categories, trending, tags
+	Title string `gorm:"size:120;not null"`
+	Type  string `gorm:"size:20;not null;default:links"` // links | text | user_card | categories | trending | tags
+	Body  string `gorm:"type:text"`
 	// Location decides which pages render this card. "home" only on the feed,
 	// "topic" only on topic/thread pages, "all" everywhere. Empty means "all"
 	// so rows created before this field existed keep working.

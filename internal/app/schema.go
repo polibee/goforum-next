@@ -150,6 +150,16 @@ func schemaMigrations(log *slog.Logger) []db.Migration {
 				return searchx.Migrate(ctx, tx)
 			},
 		},
+		{
+			Version: 4,
+			Name:    "page_show_sidebar",
+			Up: func(_ context.Context, tx *gorm.DB) error {
+				if tx.Migrator().HasTable(&sitemod.Page{}) && !tx.Migrator().HasColumn(&sitemod.Page{}, "show_sidebar") {
+					return tx.Migrator().AddColumn(&sitemod.Page{}, "show_sidebar")
+				}
+				return nil
+			},
+		},
 	}
 }
 

@@ -57,18 +57,47 @@ func (r *Renderer) RenderSignature(raw string) string {
 	return string(r.sigPolicy.SanitizeBytes(buf.Bytes()))
 }
 
-var imgTagRe = regexp.MustCompile(`(?i)<img\s+`)
+var (
+	imgTagRe    = regexp.MustCompile(`(?i)<img\s+`)
+	bbImgRe     = regexp.MustCompile(`(?i)\[img\](https?://[^\s\[\]<>"]+)\[/img\]`)
+	bareImgLine = regexp.MustCompile(`(?i)^(https?://\S+\.(?:png|jpe?g|gif|webp|avif|svg)(?:\?\S*)?)$`)
+)
 
 func lazyImages(html string) string {
-	return imgTagRe.ReplaceAllString(html, `<img loading="lazy" decoding="async" `)
+	return imgTagRe.ReplaceAllString(html, `<img loading="lazy" decoding="async" referrerpolicy="no-referrer" `)
+}
+
+// normalizeExternalImages converts common image-host paste formats (BBCode
+// [img]...[/img] and standalone image URL lines outside fenced code blocks)
+// into standard Markdown images so users can use any third-party image host.
+func normalizeExternalImages(raw string) string {
+	lines := strings.Split(raw, "\n")
+	inFence := false
+	for i, line := range lines {
+		trimmed := strings.TrimSpace(line)
+		if strings.HasPrefix(trimmed, "```") || strings.HasPrefix(trimmed, "~~~") {
+			inFence = !inFence
+			continue
+		}
+		if inFence {
+			continue
+		}
+		line = bbImgRe.ReplaceAllString(line, "![]($1)")
+		if m := bareImgLine.FindStringSubmatch(strings.TrimSpace(line)); m != nil {
+			line = "![](" + m[1] + ")"
+		}
+		lines[i] = line
+	}
+	return strings.Join(lines, "\n")
 }
 
 func (r *Renderer) Render(raw string) string {
 	if strings.TrimSpace(raw) == "" {
 		return ""
 	}
+	normalized := normalizeExternalImages(raw)
 	var buf bytes.Buffer
-	if err := r.md.Convert([]byte(raw), &buf); err != nil {
+	if err := r.md.Convert([]byte(normalized), &buf); err != nil {
 		return ""
 	}
 	return lazyImages(string(r.policy.SanitizeBytes(buf.Bytes())))

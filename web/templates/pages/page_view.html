@@ -1,11 +1,53 @@
 {{define "page"}}
-<div class="mx-auto max-w-3xl px-4 py-10">
-  {{with .Data}}{{with .Page}}
-  <article class="gf-card p-6 sm:p-8">
-    <nav class="text-xs text-fg-muted"><a href="/" class="hover:text-fg">{{t "首页" $.Lang}}</a> / {{.Title}}</nav>
-    <h1 class="mt-3 text-2xl font-semibold">{{.Title}}</h1>
-    <div class="gf-prose mt-5">{{safeHTML .BodyHTML}}</div>
-  </article>
-  {{end}}{{end}}
+{{with .Data}}{{with .Page}}
+<div class="mx-auto {{if .ShowSidebar}}max-w-7xl{{else}}max-w-4xl{{end}} px-4 py-8 sm:py-10">
+  <div class="{{if .ShowSidebar}}grid gap-6 lg:grid-cols-[minmax(0,1fr),19rem] items-start{{end}}">
+    <article class="gf-card overflow-hidden">
+      <div class="border-b border-border/70 px-6 py-5 sm:px-8 sm:py-6">
+        <nav class="flex items-center gap-1.5 text-xs text-fg-muted">
+          <a href="/" class="hover:text-fg transition-colors">{{t "首页" $.Lang}}</a>
+          <span class="opacity-50">/</span>
+          <span class="text-fg">{{.Title}}</span>
+        </nav>
+        <h1 class="mt-3 text-2xl font-semibold tracking-tight text-fg sm:text-3xl">{{.Title}}</h1>
+        <div class="mt-2 flex flex-wrap items-center gap-2 text-xs text-fg-muted">
+          <span>{{t "更新于" $.Lang}} {{.UpdatedAt.Format "2006-01-02"}}</span>
+        </div>
+      </div>
+      <div class="gf-prose max-w-none px-6 py-6 sm:px-8 sm:py-8">
+        {{safeHTML .BodyHTML}}
+      </div>
+    </article>
+
+    {{if .ShowSidebar}}
+    <aside class="space-y-4">
+      {{range $.Sidebar}}
+        {{if or (eq .Type "links") (eq .Type "text")}}
+        <section class="gf-card p-4">
+          <h2 class="text-xs font-semibold uppercase tracking-wide text-fg-muted">{{.Title}}</h2>
+          {{if eq .Type "links"}}
+          <div class="mt-2.5 space-y-1">
+            {{range .Links}}
+            <a href="{{.URL}}" class="block rounded-md px-2 py-1.5 text-sm text-fg-muted transition hover:bg-surface-muted hover:text-fg">{{.Label}}</a>
+            {{end}}
+          </div>
+          {{else}}
+          <p class="mt-2 whitespace-pre-wrap text-sm leading-relaxed text-fg-muted">{{.Text}}</p>
+          {{end}}
+        </section>
+        {{end}}
+      {{end}}
+      <section class="gf-card p-4">
+        <h2 class="text-xs font-semibold uppercase tracking-wide text-fg-muted">{{$.Site.Name}}</h2>
+        {{if $.Site.Tagline}}<p class="mt-1.5 text-xs leading-relaxed text-fg-muted">{{$.Site.Tagline}}</p>{{end}}
+        <div class="mt-3 flex flex-wrap gap-2">
+          <a href="/" class="gf-btn gf-btn-ghost border border-border !py-1.5 text-xs">{{t "首页" $.Lang}}</a>
+          <a href="/search" class="gf-btn gf-btn-ghost border border-border !py-1.5 text-xs">{{t "搜索" $.Lang}}</a>
+        </div>
+      </section>
+    </aside>
+    {{end}}
+  </div>
 </div>
+{{end}}{{end}}
 {{end}}

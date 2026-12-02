@@ -104,6 +104,26 @@ func (b *Bundle) Translate(locale, text string) string {
 	return text
 }
 
+// Catalog returns a copy of the translation map for locale, or nil for the
+// source locale (zh-CN) which uses keys directly.
+func (b *Bundle) Catalog(locale string) map[string]string {
+	if locale == "" || locale == DefaultLocale {
+		return nil
+	}
+	b.mu.RLock()
+	src := b.catalogs[locale]
+	if len(src) == 0 {
+		b.mu.RUnlock()
+		return nil
+	}
+	out := make(map[string]string, len(src))
+	for k, v := range src {
+		out[k] = v
+	}
+	b.mu.RUnlock()
+	return out
+}
+
 // Middleware resolves the request locale from ?lang, cookie, Accept-Language
 // and the site default, then stores it on the request context.
 func (b *Bundle) Middleware(fallback func() string) gin.HandlerFunc {

@@ -7,15 +7,16 @@
 | Item | Value |
 |---|---|
 | Language / framework | Go 1.27+, Gin, GORM v2 |
-| Templates / frontend | Go `html/template`, Alpine.js 3 (CSP build), Tailwind, Pines |
+| Public storefront | Go `html/template`, Alpine.js 3 (CSP build), Tailwind CSS |
+| Admin panel | **Inertia.js v3 + React 18 + TypeScript + shadcn/ui + Tailwind CSS + Vite** |
 | Entrypoint | `cmd/goforum/main.go` |
 | App assembly | `Open()` in `internal/app/app.go` |
 | Routing | `internal/app/router.go` + each module's `Routes()` |
 | Databases | SQLite / MySQL / PostgreSQL |
 | Config | defaults → YAML → `.env` → environment (`GF_*`) |
 | Production migrations | `schema_migrations` ledger + `./goforum migrate` |
-| Tests | `go test ./...`, `go vet ./...` |
-| Frontend assets | `npm install && npm run build` (output `web/static/dist`) |
+| Tests | `go test ./...`, `go vet ./...`, `npm run typecheck` |
+| Frontend assets | `npm install && npm run build` (output `web/static/dist`: `app.*` + `admin.*`) |
 | Local preview | `GF_CONFIG=configs/goforum.preview.yaml GF_ENV_FILE=.env go run ./cmd/goforum` |
 | Health | `/healthz`, `/readyz`; optional `/metrics` |
 

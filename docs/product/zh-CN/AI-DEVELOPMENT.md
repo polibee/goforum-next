@@ -7,15 +7,16 @@
 | 项 | 值 |
 |---|---|
 | 语言 / 框架 | Go 1.27+、Gin、GORM v2 |
-| 模板 / 前端 | Go `html/template`、Alpine.js 3（CSP 构建）、Tailwind、Pines |
+| 前台模板 | Go `html/template`、Alpine.js 3（CSP 构建）、Tailwind CSS |
+| 后台面板 | **Inertia.js v3 + React 18 + TypeScript + shadcn/ui + Tailwind CSS + Vite** |
 | 入口 | `cmd/goforum/main.go` |
 | 应用装配 | `internal/app/app.go` 的 `Open()` |
 | 路由装配 | `internal/app/router.go` + 各模块 `Routes()` |
 | 数据库 | SQLite / MySQL / PostgreSQL |
 | 配置 | 默认值 → YAML → `.env` → 环境变量（`GF_*`） |
 | 生产迁移 | `schema_migrations` 台账 + `./goforum migrate` |
-| 测试 | `go test ./...`、`go vet ./...` |
-| 前端资源 | `npm install && npm run build`（产物 `web/static/dist`） |
+| 测试 | `go test ./...`、`go vet ./...`、`npm run typecheck` |
+| 前端资源 | `npm install && npm run build`（产物 `web/static/dist`：含前台 `app.*` 与后台 `admin.*`） |
 | 本地预览 | `GF_CONFIG=configs/goforum.preview.yaml GF_ENV_FILE=.env go run ./cmd/goforum` |
 | 健康检查 | `/healthz`、`/readyz`；可选 `/metrics` |
 

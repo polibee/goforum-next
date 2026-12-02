@@ -114,6 +114,12 @@ func (m *Module) ensureLayoutDefaults(ctx context.Context) error {
 		_ = m.settings.Set(ctx, "site.nav.header", []any{}, "system")
 		_ = m.settings.Set(ctx, "site.nav.footer", []any{}, "system")
 	}
+	if err := m.ensureNavDefaults(ctx, "header", false); err != nil {
+		return err
+	}
+	if err := m.ensureNavDefaults(ctx, "footer", false); err != nil {
+		return err
+	}
 	// Static pages moved from /p/:slug to /:slug; rewrite saved navigation.
 	var legacy []NavItem
 	if err := m.db.WithContext(ctx).Where("url LIKE ?", "/p/%").Find(&legacy).Error; err == nil {
@@ -123,6 +129,58 @@ func (m *Module) ensureLayoutDefaults(ctx context.Context) error {
 				next = "/"
 			}
 			_ = m.db.WithContext(ctx).Model(&NavItem{}).Where("id = ?", row.ID).Update("url", next).Error
+		}
+	}
+	m.invalidateLayout()
+	return nil
+}
+
+func defaultNavItems(location string) []NavItem {
+	if location == "footer" {
+		return []NavItem{
+			{Location: "footer", Label: "首页", URL: "/", Section: "社区", Sort: 10, Enabled: true},
+			{Location: "footer", Label: "搜索", URL: "/search", Section: "社区", Sort: 20, Enabled: true},
+			{Location: "footer", Label: "自助推广", URL: "/promote", Section: "社区", Sort: 30, Enabled: true},
+			{Location: "footer", Label: "关于我们", URL: "/about", Section: "关于", Sort: 40, Enabled: true},
+			{Location: "footer", Label: "隐私政策", URL: "/privacy", Section: "关于", Sort: 50, Enabled: true},
+			{Location: "footer", Label: "服务条款", URL: "/terms", Section: "关于", Sort: 60, Enabled: true},
+			{Location: "footer", Label: "站点地图", URL: "/sitemap.xml", Section: "订阅与索引", Sort: 70, Enabled: true},
+			{Location: "footer", Label: "RSS", URL: "/feed.xml", Section: "订阅与索引", Sort: 80, Enabled: true},
+		}
+	}
+	return []NavItem{
+		{Location: "header", Label: "首页", URL: "/", Sort: 10, Enabled: true},
+		{Location: "header", Label: "搜索", URL: "/search", Sort: 20, Enabled: true},
+		{Location: "header", Label: "充值", URL: "/pricing", Sort: 30, Enabled: true},
+		{Location: "header", Label: "发布", URL: "/new", Permission: "topic.create", Sort: 40, Enabled: true},
+	}
+}
+
+func (m *Module) ensureNavDefaults(ctx context.Context, location string, force bool) error {
+	if location != "header" && location != "footer" {
+		return nil
+	}
+	var count int64
+	if err := m.db.WithContext(ctx).Model(&NavItem{}).Where("location = ?", location).Count(&count).Error; err != nil {
+		return err
+	}
+	if count > 0 && !force {
+		return nil
+	}
+	existing := map[string]bool{}
+	if count > 0 {
+		var rows []NavItem
+		_ = m.db.WithContext(ctx).Where("location = ?", location).Find(&rows).Error
+		for _, r := range rows {
+			existing[r.URL] = true
+		}
+	}
+	for _, item := range defaultNavItems(location) {
+		if existing[item.URL] {
+			continue
+		}
+		if err := m.db.WithContext(ctx).Create(&item).Error; err != nil {
+			return err
 		}
 	}
 	m.invalidateLayout()

@@ -604,6 +604,7 @@ Alpine.data("editor", () => ({
   dialogText: "",
   dialogAlt: "",
   dialogError: "",
+  dialogUploading: false,
   draftSaved: false,
   saveTimer: null,
   mentionOpen: false,
@@ -756,11 +757,48 @@ Alpine.data("editor", () => ({
     this.dialogType = "image";
     this.dialogLink = false;
     this.dialogImage = true;
-    this.dialogURL = "https://";
+    this.dialogURL = "";
     this.dialogAlt = "";
     this.dialogError = "";
+    this.dialogUploading = false;
     this.dialogOpen = true;
     this.focusDialog();
+  },
+  triggerImageUpload() {
+    if (this.$refs.dialogFile) this.$refs.dialogFile.click();
+  },
+  async uploadDialogImage(event) {
+    const file = event.target && event.target.files ? event.target.files[0] : null;
+    if (!file) return;
+    this.dialogError = "";
+    this.dialogUploading = true;
+    try {
+      const token = document.querySelector('meta[name="csrf-token"]')?.content || "";
+      const fd = new FormData();
+      fd.append("file", file);
+      fd.append("_csrf", token);
+      const res = await fetch("/uploads", {
+        method: "POST",
+        headers: { "X-CSRF-Token": token, Accept: "application/json" },
+        body: fd,
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        this.dialogError = json?.error?.fields?.file || json?.error?.message || "Upload failed";
+        return;
+      }
+      if (json?.data?.url) {
+        this.dialogURL = json.data.url;
+        if (!this.dialogAlt) {
+          this.dialogAlt = file.name.replace(/\.[^.]+$/, "");
+        }
+      }
+    } catch (e) {
+      this.dialogError = "Upload failed";
+    } finally {
+      this.dialogUploading = false;
+      if (event.target) event.target.value = "";
+    }
   },
   focusDialog() {
     this.$nextTick(() => {

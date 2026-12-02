@@ -1,36 +1,51 @@
 {{define "editor_modal"}}
 <div x-show="dialogOpen" x-cloak x-on:keydown.escape.window="closeDialog" x-on:keydown.tab="trapFocus" class="fixed inset-0 z-[90] flex items-center justify-center p-4">
-  <div class="absolute inset-0 bg-black/50" x-on:click="closeDialog"></div>
-  <div x-ref="dialogPanel" class="relative w-full max-w-md rounded-2xl border border-border bg-surface p-5 shadow-2xl" role="dialog" aria-modal="true">
+  <div x-show="dialogOpen" x-transition.opacity class="fixed inset-0 bg-black/50 backdrop-blur-[2px]" x-on:click="closeDialog"></div>
+  <div x-ref="dialogPanel" x-show="dialogOpen" x-transition:enter="transition ease-out duration-150" x-transition:enter-start="scale-95 opacity-0" x-transition:enter-end="scale-100 opacity-100" x-transition:leave="transition ease-in duration-100" x-transition:leave-start="scale-100 opacity-100" x-transition:leave-end="scale-95 opacity-0" class="relative z-10 w-full max-w-md rounded-xl border border-border bg-surface p-6 shadow-2xl" role="dialog" aria-modal="true">
     <div class="flex items-start justify-between gap-3">
       <div>
-        <h3 class="text-base font-semibold" x-show="dialogLink">{{t "插入链接" $.Lang}}</h3>
-        <h3 class="text-base font-semibold" x-show="dialogImage">{{t "插入图片" $.Lang}}</h3>
-        <p class="mt-1 text-xs text-fg-muted" x-show="dialogImage">{{t "请粘贴图床图片链接，保存后由本站解析。" $.Lang}}</p>
+        <h3 class="text-base font-semibold tracking-tight text-fg" x-show="dialogLink">{{t "插入链接" $.Lang}}</h3>
+        <h3 class="text-base font-semibold tracking-tight text-fg" x-show="dialogImage">{{t "插入图片" $.Lang}}</h3>
+        <p class="mt-1 text-xs text-fg-muted" x-show="dialogImage">{{if $.Site.UploadEnabled}}{{t "可直接上传本地图片，或粘贴外部图床链接。" $.Lang}}{{else}}{{t "请粘贴外部图床图片链接（支持 PNG / JPG / WebP / GIF / SVG）。" $.Lang}}{{end}}</p>
         <p class="mt-1 text-xs text-fg-muted" x-show="dialogLink">{{t "输入链接地址，可选显示文字。" $.Lang}}</p>
       </div>
-      <button type="button" x-on:click="closeDialog" class="flex h-8 w-8 items-center justify-center rounded-full text-lg text-fg-muted hover:bg-surface-muted hover:text-fg" aria-label="{{t "关闭" $.Lang}}">×</button>
+      <button type="button" x-on:click="closeDialog" class="inline-flex h-7 w-7 items-center justify-center rounded-md text-fg-muted transition hover:bg-surface-muted hover:text-fg" aria-label="{{t "关闭" $.Lang}}">
+        <svg class="h-4 w-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 5l10 10M15 5 5 15" stroke-linecap="round"/></svg>
+      </button>
     </div>
 
-    <div class="mt-4 space-y-3">
+    <div class="mt-4 space-y-3.5">
+      {{if $.Site.UploadEnabled}}
+      <div x-show="dialogImage" class="rounded-lg border border-dashed border-border bg-surface-muted/40 p-3">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs text-fg-muted">{{t "从本地选择图片上传（PNG / JPG / WebP / GIF）" $.Lang}}</span>
+          <input x-ref="dialogFile" type="file" accept="image/*" class="hidden" x-on:change="uploadDialogImage">
+          <button type="button" x-on:click="triggerImageUpload" x-bind:disabled="dialogUploading" class="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-md border border-border bg-surface px-3 text-xs font-medium text-fg shadow-sm transition hover:bg-surface-muted disabled:opacity-50">
+            <span x-show="!dialogUploading">{{t "上传本地图片" $.Lang}}</span>
+            <span x-show="dialogUploading" x-cloak>{{t "上传中…" $.Lang}}</span>
+          </button>
+        </div>
+      </div>
+      {{end}}
+
       <div x-show="dialogLink">
         <label class="gf-label" for="dialog-text">{{t "显示文字（可选）" $.Lang}}</label>
-        <input id="dialog-text" x-model="dialogText" class="gf-input" placeholder="{{t "链接文字" $.Lang}}">
+        <input id="dialog-text" name="dialog_text" x-model="dialogText" class="gf-input" placeholder="{{t "链接文字" $.Lang}}">
       </div>
       <div x-show="dialogImage">
         <label class="gf-label" for="dialog-alt">{{t "图片描述（可选）" $.Lang}}</label>
-        <input id="dialog-alt" x-model="dialogAlt" class="gf-input" placeholder="alt">
+        <input id="dialog-alt" name="dialog_alt" x-model="dialogAlt" class="gf-input" placeholder="alt">
       </div>
       <div>
         <label class="gf-label" for="dialog-url">{{t "链接地址" $.Lang}}</label>
-        <input id="dialog-url" x-ref="dialogUrl" x-model="dialogURL" class="gf-input font-mono text-xs" placeholder="https://..." autocomplete="off">
+        <input id="dialog-url" name="dialog_url" x-ref="dialogUrl" x-model="dialogURL" class="gf-input font-mono text-xs" placeholder="https://..." autocomplete="off">
       </div>
       <p x-show="dialogError" x-cloak class="text-xs text-danger" x-text="dialogError"></p>
     </div>
 
-    <div class="mt-5 flex justify-end gap-2">
-      <button type="button" x-on:click="closeDialog" class="gf-btn gf-btn-ghost">{{t "取消" $.Lang}}</button>
-      <button type="button" x-on:click="applyDialog" class="gf-btn gf-btn-primary">{{t "插入" $.Lang}}</button>
+    <div class="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+      <button type="button" x-on:click="closeDialog" class="inline-flex h-9 items-center justify-center rounded-md border border-border bg-surface px-4 text-[13px] font-medium text-fg shadow-sm transition hover:bg-surface-muted">{{t "取消" $.Lang}}</button>
+      <button type="button" x-on:click="applyDialog" x-bind:disabled="dialogUploading" class="gf-btn gf-btn-primary h-9 px-4 text-[13px]">{{t "插入" $.Lang}}</button>
     </div>
   </div>
 </div>

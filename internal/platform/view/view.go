@@ -338,6 +338,7 @@ type Renderer struct {
 	// lock crashes the process with "concurrent map read and map write".
 	cacheMu      sync.RWMutex
 	translate    func(locale, text string) string
+	catalog      func(locale string) map[string]string
 	assetVersion string
 }
 
@@ -606,6 +607,10 @@ func (r *Renderer) parse(name string) (*template.Template, error) {
 }
 
 func (r *Renderer) Render(c *gin.Context, status int, name string, data Data) {
+	if spec, ok := Pages[name]; ok && spec.Layout == "admin" {
+		r.renderAdminInertia(c, status, name, data)
+		return
+	}
 	tpl, err := r.cached(name)
 	if err != nil {
 		r.log.Error("template parse failed", "page", name, "error", err)

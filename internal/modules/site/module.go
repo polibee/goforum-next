@@ -69,10 +69,10 @@ func (m *Module) Subscribe(events.Bus) error           { return nil }
 func (m *Module) Admin() adminui.Contribution {
 	return adminui.Contribution{
 		Nav: []adminui.NavItem{
-			{Group: "site", Label: "页面管理", URL: "/admin/site/pages", Permission: "settings.site", Order: 10},
-			{Group: "site", Label: "页眉导航", URL: "/admin/site/header", Permission: "settings.site", Order: 20},
-			{Group: "site", Label: "页脚导航", URL: "/admin/site/footer", Permission: "settings.site", Order: 30},
-			{Group: "site", Label: "侧边栏卡片", URL: "/admin/site/sidebar", Permission: "settings.site", Order: 40},
+			{Group: "site", Label: "页面管理", URL: "/admin/pages", Permission: "settings.site", Order: 10},
+			{Group: "site", Label: "页眉导航", URL: "/admin/nav/header", Permission: "settings.site", Order: 20},
+			{Group: "site", Label: "页脚导航", URL: "/admin/nav/footer", Permission: "settings.site", Order: 30},
+			{Group: "site", Label: "侧边栏卡片", URL: "/admin/sidebar", Permission: "settings.site", Order: 40},
 		},
 	}
 }
@@ -111,17 +111,34 @@ func (m *Module) Routes(web, api *gin.RouterGroup) {
 	}
 	web.GET("/p/:id", m.legacyPageRedirect)
 	web.GET("/:id", m.viewPage)
-	web.GET("/admin/site", middleware.RequireLogin(md), middleware.RequirePermission(md, "settings.site"), m.adminSiteHome)
-	web.GET("/admin/site/pages", middleware.RequireLogin(md), middleware.RequirePermission(md, "settings.site"), m.adminPages)
-	web.GET("/admin/site/pages/new", middleware.RequireLogin(md), middleware.RequirePermission(md, "settings.site"), m.adminPageNew)
-	web.GET("/admin/site/pages/:id/edit", middleware.RequireLogin(md), middleware.RequirePermission(md, "settings.site"), m.adminPageEdit)
-	web.GET("/admin/site/header", middleware.RequireLogin(md), middleware.RequirePermission(md, "settings.site"), m.adminHeader)
-	web.GET("/admin/site/footer", middleware.RequireLogin(md), middleware.RequirePermission(md, "settings.site"), m.adminFooter)
-	web.GET("/admin/site/sidebar", middleware.RequireLogin(md), middleware.RequirePermission(md, "settings.site"), m.adminSidebar)
-	web.POST("/admin/site/pages", middleware.RequireLogin(md), middleware.RequirePermission(md, "settings.site"), m.savePage)
-	web.POST("/admin/site/nav", middleware.RequireLogin(md), middleware.RequirePermission(md, "settings.site"), m.saveNav)
-	web.POST("/admin/site/nav/action", middleware.RequireLogin(md), middleware.RequirePermission(md, "settings.site"), m.navAction)
-	web.POST("/admin/site/widget/action", middleware.RequireLogin(md), middleware.RequirePermission(md, "settings.site"), m.widgetAction)
+
+	guard := []gin.HandlerFunc{
+		middleware.RequireLogin(md),
+		middleware.RequirePermission(md, "settings.site"),
+	}
+	// Clean modern admin routes (without /site/ prefix; pages identified by slug)
+	web.GET("/admin/pages", append(guard, m.adminPages)...)
+	web.GET("/admin/pages/new", append(guard, m.adminPageNew)...)
+	web.GET("/admin/pages/:id/edit", append(guard, m.adminPageEdit)...)
+	web.POST("/admin/pages", append(guard, m.savePage)...)
+	web.GET("/admin/nav/header", append(guard, m.adminHeader)...)
+	web.GET("/admin/nav/footer", append(guard, m.adminFooter)...)
+	web.POST("/admin/nav/action", append(guard, m.navAction)...)
+	web.GET("/admin/sidebar", append(guard, m.adminSidebar)...)
+	web.POST("/admin/sidebar/action", append(guard, m.widgetAction)...)
+
+	// Legacy /admin/site/* aliases kept for backward compatibility
+	web.GET("/admin/site", append(guard, m.adminSiteHome)...)
+	web.GET("/admin/site/pages", append(guard, m.adminPages)...)
+	web.GET("/admin/site/pages/new", append(guard, m.adminPageNew)...)
+	web.GET("/admin/site/pages/:id/edit", append(guard, m.adminPageEdit)...)
+	web.GET("/admin/site/header", append(guard, m.adminHeader)...)
+	web.GET("/admin/site/footer", append(guard, m.adminFooter)...)
+	web.GET("/admin/site/sidebar", append(guard, m.adminSidebar)...)
+	web.POST("/admin/site/pages", append(guard, m.savePage)...)
+	web.POST("/admin/site/nav", append(guard, m.saveNav)...)
+	web.POST("/admin/site/nav/action", append(guard, m.navAction)...)
+	web.POST("/admin/site/widget/action", append(guard, m.widgetAction)...)
 }
 
 type pageData struct {
@@ -267,14 +284,15 @@ func (m *Module) savePage(c *gin.Context) {
 	if status != "published" && status != "draft" {
 		status = "draft"
 	}
+	showSidebar := c.PostForm("show_sidebar") == "1" || c.PostForm("show_sidebar") == "true"
 	raw := c.PostForm("body")
 	if !slugPattern.MatchString(slug) {
-		m.renderPageEditor(c, &Page{ID: id, Slug: slug, Title: strings.TrimSpace(c.PostForm("title")), BodyRaw: raw, Status: status, SEOTitle: c.PostForm("seo_title"), SEODescription: c.PostForm("seo_description")}, http.StatusUnprocessableEntity, "Slug 只能包含小写字母、数字和连字符")
+		m.renderPageEditor(c, &Page{ID: id, Slug: slug, Title: strings.TrimSpace(c.PostForm("title")), BodyRaw: raw, Status: status, ShowSidebar: showSidebar, SEOTitle: c.PostForm("seo_title"), SEODescription: c.PostForm("seo_description")}, http.StatusUnprocessableEntity, "Slug 只能包含小写字母、数字和连字符")
 		return
 	}
 	page := Page{
 		Slug: slug, Title: strings.TrimSpace(c.PostForm("title")),
-		BodyRaw: raw, BodyHTML: m.md.Render(raw), Status: status,
+		BodyRaw: raw, BodyHTML: m.md.Render(raw), Status: status, ShowSidebar: showSidebar,
 		SEOTitle:       strings.TrimSpace(c.PostForm("seo_title")),
 		SEODescription: strings.TrimSpace(c.PostForm("seo_description")),
 	}
@@ -289,7 +307,7 @@ func (m *Module) savePage(c *gin.Context) {
 	} else {
 		err = m.db.WithContext(c.Request.Context()).Model(&Page{}).Where("id = ?", id).Updates(map[string]any{
 			"slug": page.Slug, "title": page.Title, "body_raw": page.BodyRaw, "body_html": page.BodyHTML,
-			"status": page.Status, "seo_title": page.SEOTitle, "seo_description": page.SEODescription,
+			"status": page.Status, "show_sidebar": page.ShowSidebar, "seo_title": page.SEOTitle, "seo_description": page.SEODescription,
 		}).Error
 	}
 	if err != nil {
@@ -380,6 +398,18 @@ func (m *Module) navAction(c *gin.Context) {
 		}
 	}
 	switch action {
+	case "restore":
+		loc := c.PostForm("location")
+		if loc != "footer" {
+			loc = "header"
+		}
+		panel = loc
+		if err := m.ensureNavDefaults(c.Request.Context(), loc, true); err != nil {
+			m.siteError(c, panel, err)
+			return
+		}
+		m.siteRedirect(c, panel)
+		return
 	case "delete":
 		if err := m.db.WithContext(c.Request.Context()).Delete(&NavItem{}, "id = ?", id).Error; err != nil {
 			m.siteError(c, panel, err)
@@ -662,7 +692,7 @@ type siteSidebarData struct {
 }
 
 func (m *Module) adminSiteHome(c *gin.Context) {
-	c.Redirect(http.StatusFound, "/admin/site/pages")
+	c.Redirect(http.StatusFound, "/admin/pages")
 }
 
 func (m *Module) adminPages(c *gin.Context) {
@@ -697,8 +727,13 @@ func (m *Module) adminPageNew(c *gin.Context) {
 }
 
 func (m *Module) adminPageEdit(c *gin.Context) {
+	key := strings.TrimSpace(c.Param("id"))
 	var page Page
-	if err := m.db.WithContext(c.Request.Context()).First(&page, "id = ?", c.Param("id")).Error; err != nil {
+	err := m.db.WithContext(c.Request.Context()).First(&page, "slug = ?", key).Error
+	if err != nil {
+		err = m.db.WithContext(c.Request.Context()).First(&page, "id = ?", key).Error
+	}
+	if err != nil {
 		m.siteError(c, "pages", httpx.NotFound("page.not_found", "页面不存在"))
 		return
 	}
@@ -846,10 +881,25 @@ func parseWidgetLinks(body string) []widgetLink {
 	return out
 }
 
+func sitePanelPath(panel string) string {
+	switch panel {
+	case "pages":
+		return "/admin/pages"
+	case "header":
+		return "/admin/nav/header"
+	case "footer":
+		return "/admin/nav/footer"
+	case "sidebar":
+		return "/admin/sidebar"
+	default:
+		return "/admin/" + panel
+	}
+}
+
 func (m *Module) siteRedirect(c *gin.Context, panel string) {
-	c.Redirect(http.StatusFound, "/admin/site/"+panel)
+	c.Redirect(http.StatusFound, sitePanelPath(panel))
 }
 
 func (m *Module) siteError(c *gin.Context, panel string, err error) {
-	c.Redirect(http.StatusFound, "/admin/site/"+panel+"?error="+url.QueryEscape(httpx.ErrorOf(err).Message))
+	c.Redirect(http.StatusFound, sitePanelPath(panel)+"?error="+url.QueryEscape(httpx.ErrorOf(err).Message))
 }

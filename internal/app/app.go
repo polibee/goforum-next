@@ -260,6 +260,7 @@ func Open(cfg *config.Config, configPath, version string, log *slog.Logger) (app
 		return nil, err
 	}
 	renderer.SetTranslator(bundle.Translate)
+	renderer.SetCatalogProvider(bundle.Catalog)
 	renderer.SetAssetVersion(view.AssetVersion(webfs.FS))
 	view.SetGlobalTranslator(bundle.Translate)
 
@@ -277,6 +278,7 @@ func Open(cfg *config.Config, configPath, version string, log *slog.Logger) (app
 		Config:    cfg,
 		DB:        gdb,
 		Settings:  settingsStore,
+		Storage:   stg,
 		Auth:      authSvc,
 		Sessions:  sessions,
 		Perms:     perms,

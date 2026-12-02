@@ -53,6 +53,7 @@ func (m *Module) Models() []any              { return Models() }
 func (m *Module) Subscribe(events.Bus) error { return nil }
 func (m *Module) Settings() []settings.Definition {
 	return []settings.Definition{
+		{Namespace: "media", Key: "upload.enabled", Group: "media", Label: "允许用户上传本地图片", Type: settings.TypeBool, Default: true, Permission: "settings.write", Description: "关闭后前台隐藏本地图片上传按钮并拒绝上传请求；用户仍可粘贴外部图床图片链接。"},
 		{Namespace: "media", Key: "upload.max_size_mb", Group: "media", Label: "单文件上限（MB）", Type: settings.TypeInt, Default: 20, Min: 1, Max: 200, Permission: "settings.write"},
 		{Namespace: "media", Key: "upload.quota_per_user_mb", Group: "media", Label: "个人存储配额（MB）", Type: settings.TypeInt, Default: 500, Min: 10, Max: 100000, Permission: "settings.write"},
 	}
@@ -83,6 +84,10 @@ func (m *Module) Routes(web, api *gin.RouterGroup) {
 }
 
 func (m *Module) upload(c *gin.Context) {
+	if m.settings != nil && !m.settings.GetBool("media.upload.enabled") {
+		httpx.Fail(c, httpx.Forbidden("upload.disabled", "站点已关闭本地图片上传，请使用外部图床链接"))
+		return
+	}
 	file, header, err := c.Request.FormFile("file")
 	if err != nil {
 		httpx.Fail(c, httpx.Invalid(map[string]string{"file": "请选择要上传的图片"}))

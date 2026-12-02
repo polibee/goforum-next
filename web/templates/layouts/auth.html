@@ -5,6 +5,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{{.Title}}</title>
+  {{if .Site.Favicon}}<link rel="icon" href="{{.Site.Favicon}}">{{end}}
   <meta name="robots" content="noindex,nofollow">
   <meta name="csrf-token" content="{{.CSRF}}">
   <link rel="stylesheet" href="{{asset "app.css"}}">
@@ -15,8 +16,9 @@
 <body class="min-h-screen bg-surface-muted text-fg">
   <div class="flex min-h-screen flex-col items-center justify-center px-4 py-10">
     <a href="/" class="mb-8 flex items-center gap-3">
-      {{if .Site.LogoLight}}
-        <img src="{{.Site.LogoLight}}" alt="{{.Site.Name}}" class="h-9">
+      {{if or .Site.LogoLight .Site.LogoDark}}
+        {{if .Site.LogoLight}}<img src="{{.Site.LogoLight}}" alt="{{.Site.Name}}" class="h-9 {{if .Site.LogoDark}}dark:hidden{{end}}">{{end}}
+        {{if .Site.LogoDark}}<img src="{{.Site.LogoDark}}" alt="{{.Site.Name}}" class="h-9 {{if .Site.LogoLight}}hidden dark:inline-block{{end}}">{{end}}
       {{else}}
         <span class="brand-dot inline-block h-9 w-9 rounded-xl"></span>
         <span class="text-xl font-semibold">{{.Site.Name}}</span>

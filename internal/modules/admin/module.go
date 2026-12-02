@@ -17,6 +17,7 @@ import (
 	"goforum/internal/platform/permission"
 	"goforum/internal/platform/session"
 	"goforum/internal/platform/settings"
+	"goforum/internal/platform/storage"
 	"goforum/internal/platform/view"
 )
 
@@ -24,6 +25,7 @@ type Deps struct {
 	Config    *config.Config
 	DB        *gorm.DB
 	Settings  *settings.Store
+	Storage   storage.Storage
 	Auth      contracts.Authenticator
 	Sessions  *session.Store
 	Perms     *permission.Registry
@@ -114,6 +116,7 @@ func (m *Module) Routes(web, _ *gin.RouterGroup) {
 	web.GET("/admin/system", append(auth, middleware.RequirePermission(md, "admin.system"), m.systemPage)...)
 	web.GET("/admin/settings", append(auth, middleware.RequirePermission(md, "settings.read"), m.settingsPage)...)
 	web.POST("/admin/settings", append(auth, middleware.RequirePermission(md, "settings.write"), m.settingsSave)...)
+	web.POST("/admin/settings/upload", append(auth, middleware.RequirePermission(md, "settings.write"), m.settingsUpload)...)
 	web.GET("/admin/users", append(auth, middleware.RequirePermission(md, "admin.user.view"), m.usersPage)...)
 	web.POST("/admin/users/bulk", append(auth, middleware.RequirePermission(md, "user.ban"), m.usersBulk)...)
 	web.POST("/admin/users/:id/status", append(auth, middleware.RequirePermission(md, "user.ban"), m.userStatus)...)

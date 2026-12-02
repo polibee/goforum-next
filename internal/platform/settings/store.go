@@ -448,6 +448,7 @@ type Site struct {
 	AccentColor     string
 	ColorMode       string
 	ThemePreset     string
+	Favicon         string
 	LogoLight       string
 	LogoDark        string
 	FooterCopyright string
@@ -456,6 +457,7 @@ type Site struct {
 	Twitter         string
 	RobotsExtra     string
 	SitemapEnabled  bool
+	UploadEnabled   bool
 	NavHeader       []NavItem
 	NavFooter       []NavItem
 	GoogleVerify    string
@@ -481,6 +483,7 @@ func (s *Store) SiteInfo() Site {
 		AccentColor:     accent,
 		ColorMode:       s.GetString("site.theme.color_mode"),
 		ThemePreset:     preset,
+		Favicon:         s.GetString("site.theme.favicon"),
 		LogoLight:       s.GetString("site.theme.logo_light"),
 		LogoDark:        s.GetString("site.theme.logo_dark"),
 		FooterCopyright: s.GetString("site.pages.footer_copyright"),
@@ -489,6 +492,7 @@ func (s *Store) SiteInfo() Site {
 		Twitter:         s.GetString("seo.twitter"),
 		RobotsExtra:     s.GetString("seo.robots_extra"),
 		SitemapEnabled:  s.GetBool("seo.sitemap_enabled"),
+		UploadEnabled:   s.GetBool("media.upload.enabled"),
 		NavHeader:       header,
 		NavFooter:       footer,
 		GoogleVerify:    s.GetString("seo.google_verification"),

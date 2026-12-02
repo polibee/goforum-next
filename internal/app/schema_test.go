@@ -53,7 +53,7 @@ func TestMigrateCreatesAndVerifiesSchema(t *testing.T) {
 		t.Fatalf("ensure schema: %v", err)
 	}
 	versions, err := db.AppliedMigrationVersions(gdb)
-	if err != nil || len(versions) != 3 || versions[0] != 1 || versions[1] != 2 || versions[2] != 3 {
+	if err != nil || len(versions) != 4 || versions[0] != 1 || versions[1] != 2 || versions[2] != 3 || versions[3] != 4 {
 		t.Fatalf("migration ledger = %v err=%v", versions, err)
 	}
 	if !gdb.Migrator().HasTable("search_fts") {

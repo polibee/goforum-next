@@ -59,6 +59,33 @@ func TestExcerpt(t *testing.T) {
 	}
 }
 
+func TestRenderExternalImageHosts(t *testing.T) {
+	r := New()
+	src := strings.Join([]string{
+		"[img]https://i.imgur.com/demo.png[/img]",
+		"",
+		"https://cdn.example.com/photo.webp?w=800",
+		"",
+		"```",
+		"https://cdn.example.com/in-code.png",
+		"[img]https://i.imgur.com/in-code.jpg[/img]",
+		"```",
+	}, "\n")
+	out := r.Render(src)
+	if !strings.Contains(out, `src="https://i.imgur.com/demo.png"`) {
+		t.Fatalf("BBCode [img] not converted: %s", out)
+	}
+	if !strings.Contains(out, `src="https://cdn.example.com/photo.webp?w=800"`) {
+		t.Fatalf("standalone image URL not converted: %s", out)
+	}
+	if !strings.Contains(out, `referrerpolicy="no-referrer"`) {
+		t.Fatalf("expected referrerpolicy=no-referrer: %s", out)
+	}
+	if strings.Contains(out, `src="https://cdn.example.com/in-code.png"`) || strings.Contains(out, `src="https://i.imgur.com/in-code.jpg"`) {
+		t.Fatalf("image URLs inside code fence must not be converted: %s", out)
+	}
+}
+
 func TestSlug(t *testing.T) {
 	if got := Slug("Hello World!"); got != "hello-world" {
 		t.Fatalf("slug = %q", got)
